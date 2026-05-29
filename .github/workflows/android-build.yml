@@ -1,0 +1,72 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Capacitor dependencies
+        working-directory: mobile/app
+        run: npm install
+
+      - name: Sync web assets to Android
+        working-directory: mobile/app
+        run: npx cap sync android
+
+      - name: Generate keystore
+        run: |
+          keytool -genkey -v \
+            -keystore release.jks \
+            -alias release \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass android \
+            -keypass android \
+            -dname "CN=Unknown, OU=Unknown, O=Unknown, L=Unknown, ST=Unknown, C=Unknown" \
+            -noprompt
+
+      - name: Create keystore.properties
+        working-directory: mobile/app/android
+        run: |
+          echo "storeFile=../../../release.jks" > keystore.properties
+          echo "storePassword=android" >> keystore.properties
+          echo "keyAlias=release" >> keystore.properties
+          echo "keyPassword=android" >> keystore.properties
+
+      - name: Build release APK
+        working-directory: mobile/app/android
+        run: ./gradlew assembleRelease
+
+      - name: Rename APK
+        run: |
+          VERSION="${{ github.ref_name }}"
+          cp mobile/app/android/app/build/outputs/apk/release/app-release.apk "jtform-${VERSION}.apk"
+          echo "APK_NAME=jtform-${VERSION}.apk" >> $GITHUB_ENV
+
+      - name: Create Release and upload APK
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          files: jtform-*.apk
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
