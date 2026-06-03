@@ -264,35 +264,37 @@ select {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 16px 10px 10px;
+	padding: 12px 4px 18px;
 }
 
 .process-header-title {
-	font-size: 16px;
+	font-size: 17px;
 	font-weight: 600;
-	color: #303133;
+	color: #1f2329;
 }
 
 .process-header-arrow {
-	font-size: 18px;
-	color: #909399;
+	font-size: 20px;
+	line-height: 1;
+	color: #7b8794;
 }
 
-/* 时间轴容�?*/
+/* 时间轴容器 */
 .timeline {
 	position: relative;
-	padding: 0 0 20px;
+	padding: 2px 0 28px;
 }
 
 /* 左侧垂直轴线 */
 .timeline::before {
 	content: '';
 	position: absolute;
-	left: 38px;
-	top: 0;
+	left: 56px;
+	top: 6px;
 	bottom: 0;
-	width: 1px;
-	background: #e0e0e0;
+	width: 3px;
+	border-radius: 999px;
+	background: #e5e7eb;
 }
 
 /* 每个节点 */
@@ -300,78 +302,98 @@ select {
 	position: relative;
 	display: flex;
 	align-items: flex-start;
-	padding-left: 60px;
-	margin-bottom: 20px;
-	min-height: 80px;
+	padding-left: 94px;
+	margin-bottom: 28px;
+	min-height: 108px;
 }
 
 .timeline-item-last {
 	margin-bottom: 0;
-	min-height: 60px;
+	min-height: 74px;
 }
 
 /* 绿色圆形头像 */
 .timeline-avatar {
 	position: absolute;
-	left: 16px;
-	top: 0;
-	width: 44px;
-	height: 44px;
+	left: 28px;
+	top: 2px;
+	width: 56px;
+	height: 56px;
 	border-radius: 50%;
-	background: #00B248;
+	background: #58c26b;
 	color: #fff;
-	font-size: 13px;
-	font-weight: 400;
+	font-size: 15px;
+	font-weight: 500;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	z-index: 2;
 	white-space: nowrap;
 	overflow: hidden;
+	box-shadow: 0 4px 12px rgba(88, 194, 107, 0.18);
 }
 
 /* 白色卡片 */
 .timeline-card {
 	flex: 1;
 	background: #fff;
-	border: 1px solid #ebebeb;
-	border-radius: 8px;
-	box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-	padding: 14px 16px;
+	border: 1px solid #edf0f3;
+	border-radius: 10px;
+	box-shadow: 0 6px 22px rgba(31, 35, 41, 0.08);
+	padding: 22px 24px;
+	min-height: 140px;
 }
 
-/* 卡片内每�?*/
+/* 卡片内每行 */
 .timeline-card-row {
 	display: flex;
 	align-items: flex-start;
-	padding: 5px 0;
-	font-size: 14px;
-	line-height: 1.6;
+	padding: 0;
+	font-size: 16px;
+	line-height: 1.75;
 }
 
-/* 标签�?*/
+.timeline-card-row + .timeline-card-row {
+	margin-top: 12px;
+}
+
+/* 标签列 */
 .timeline-label {
 	flex-shrink: 0;
-	width: 88px;
-	color: #303133;
-	font-size: 13px;
-	text-align: justify;
-	text-align-last: justify;
+	width: 96px;
+	color: #1f2329;
+	font-size: 16px;
+	letter-spacing: 0;
 }
 
-/* 变量值列 */
+/* 值列 */
 .timeline-value {
 	flex: 1;
 	color: #303133;
-	padding-left: 10px;
+	padding-left: 4px;
 	word-break: break-all;
 }
 
-/* 分割�?*/
+/* 分割线 */
 .timeline-card-divider {
 	height: 1px;
-	background: #f0f0f0;
-	margin: 8px -16px;
+	background: #eceff3;
+	margin: 18px 0;
+}
+
+.timeline-card-pass {
+	min-height: auto;
+	padding-top: 18px;
+	padding-bottom: 18px;
+}
+
+.timeline-card-pass .timeline-card-row {
+	font-size: 18px;
+}
+
+.timeline-card-pass .timeline-label,
+.timeline-card-pass .timeline-value {
+	font-size: 18px;
 }
 
 /* 签批流程模式下隐�?GitHub 图标和下一处理按钮 */

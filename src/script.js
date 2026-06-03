@@ -6,6 +6,18 @@ function encodeData(data) {
   return encodeURIComponent(JSON.stringify(data));
 }
 
+function normalizeTeacherDateValue(value) {
+  var normalized = String(value || '').trim();
+  if (!normalized) return '';
+  if (normalized.indexOf('T') !== -1) return normalized.split('T')[0];
+  if (normalized.indexOf(' ') !== -1) return normalized.split(' ')[0];
+  return normalized;
+}
+
+function isTeacherDateField(fieldId) {
+  return fieldId === 'tutorViewTime' || fieldId === 'tutorAuditTime';
+}
+
 function decodeData(encodedData) {
   try {
     return JSON.parse(decodeURIComponent(encodedData));
@@ -20,9 +32,11 @@ function collectFormData() {
   const formData = {};
   const form = document.getElementById('leaveForm');
 
-  const textInputs = form.querySelectorAll('input[type="text"], input[type="tel"], input[type="date"], select');
+  const textInputs = form.querySelectorAll('input[type="text"], input[type="tel"], input[type="date"], input[type="datetime-local"], select');
   textInputs.forEach(input => {
-    formData[input.id] = input.value;
+    formData[input.id] = isTeacherDateField(input.id)
+      ? normalizeTeacherDateValue(input.value)
+      : input.value;
   });
 
   const radioGroups = ['gender', 'leaveType', 'agent', 'parentAware'];
@@ -79,7 +93,9 @@ function loadFormData() {
     Object.keys(formData).forEach(key => {
       const element = document.getElementById(key);
       if (element && (element.tagName === 'INPUT' || element.tagName === 'SELECT')) {
-        element.value = formData[key];
+        element.value = isTeacherDateField(key)
+          ? normalizeTeacherDateValue(formData[key])
+          : formData[key];
       } else if (key === 'leaveDays') {
         const daysElement = document.getElementById('leaveDays');
         if (daysElement) {
@@ -126,10 +142,26 @@ function calculateLeaveDays() {
 
 // 表单验证
 function validateForm() {
+  function isValidTeacherDate(value) {
+    var normalized = normalizeTeacherDateValue(value);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) {
+      return false;
+    }
+
+    var dateParts = normalized.split('-').map(Number);
+    var parsed = new Date(dateParts[0], dateParts[1] - 1, dateParts[2], 0, 0, 0, 0);
+
+    return parsed.getFullYear() === dateParts[0] &&
+      parsed.getMonth() === dateParts[1] - 1 &&
+      parsed.getDate() === dateParts[2];
+  }
+
   const requiredFields = [
     { id: 'name', name: '姓名' },
     { id: 'applyDate', name: '申请日期' },
     { id: 'tutorName', name: '辅导员姓名' },
+    { id: 'tutorViewTime', name: '查看时间' },
+    { id: 'tutorAuditTime', name: '办理时间' },
     { id: 'contact', name: '联系方式' },
     { name: 'gender', type: 'radio', label: '性别' },
     { id: 'ethnic', name: '民族' },
@@ -160,6 +192,40 @@ function validateForm() {
     }
   }
 
+  const applyDate = document.getElementById('applyDate').value;
+  const tutorViewTime = normalizeTeacherDateValue(document.getElementById('tutorViewTime').value);
+  const tutorAuditTime = normalizeTeacherDateValue(document.getElementById('tutorAuditTime').value);
+
+  if (!isValidTeacherDate(tutorViewTime)) {
+    alert('查看时间格式需与请假开始时间一致');
+    document.getElementById('tutorViewTime').focus();
+    return false;
+  }
+
+  if (!isValidTeacherDate(tutorAuditTime)) {
+    alert('办理时间格式需与请假开始时间一致');
+    document.getElementById('tutorAuditTime').focus();
+    return false;
+  }
+
+  if (applyDate && tutorViewTime && !tutorViewTime.startsWith(applyDate)) {
+    alert('查看时间需与申请日期保持同一天');
+    document.getElementById('tutorViewTime').focus();
+    return false;
+  }
+
+  if (applyDate && tutorAuditTime && !tutorAuditTime.startsWith(applyDate)) {
+    alert('办理时间需与申请日期保持同一天');
+    document.getElementById('tutorAuditTime').focus();
+    return false;
+  }
+
+  if (tutorViewTime && tutorAuditTime && new Date(tutorAuditTime) < new Date(tutorViewTime)) {
+    alert('办理时间不能早于查看时间');
+    document.getElementById('tutorAuditTime').focus();
+    return false;
+  }
+
   return true;
 }
 
@@ -180,6 +246,12 @@ function initForm() {
   const form = document.getElementById('leaveForm');
   const inputs = form.querySelectorAll('input, select');
   inputs.forEach(input => {
+    if (isTeacherDateField(input.id)) {
+      input.addEventListener('blur', function() {
+        input.value = normalizeTeacherDateValue(input.value);
+        saveFormData();
+      });
+    }
     input.addEventListener('change', saveFormData);
     input.addEventListener('blur', saveFormData);
   });
