@@ -135,7 +135,7 @@ function renderTimeline(nodes) {
     html += '<div class="timeline-card' + (node.cardClass ? ' ' + node.cardClass : '') + '">';
     node.rows.forEach(function(row) {
       html += '<div class="timeline-card-row">';
-      html += '<span class="timeline-label">' + escapeHtml(row.label) + '：</span>';
+      html += '<span class="timeline-label"><span class="timeline-label-text">' + escapeHtml(row.label) + '</span><span class="timeline-label-colon">：</span></span>';
       html += '<span class="timeline-value">' + escapeHtml(row.value) + '</span>';
       html += '</div>';
     });
@@ -144,7 +144,7 @@ function renderTimeline(nodes) {
       if (node.rowsAfterDivider) {
         node.rowsAfterDivider.forEach(function(row) {
           html += '<div class="timeline-card-row">';
-          html += '<span class="timeline-label">' + escapeHtml(row.label) + '：</span>';
+          html += '<span class="timeline-label"><span class="timeline-label-text">' + escapeHtml(row.label) + '</span><span class="timeline-label-colon">：</span></span>';
           html += '<span class="timeline-value">' + escapeHtml(row.value) + '</span>';
           html += '</div>';
         });
